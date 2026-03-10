@@ -1,0 +1,11 @@
+type Query {
+  outfitSuggestions(occasion: String): [OutfitSuggestion!]!
+}
+
+type OutfitSuggestion {
+  id: ID!
+  title: String!
+  occasion: String!
+  palette: [String!]!
+  layers: [String!]!
+}
