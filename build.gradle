@@ -1,4 +1,14 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.flywaydb:flyway-database-postgresql:11.14.1'
+    }
+}
+
 plugins {
+    id 'org.flywaydb.flyway' version '11.14.1'
     id 'org.jetbrains.kotlin.jvm' version '2.2.21'
     id 'org.jetbrains.kotlin.plugin.jpa' version '2.2.21'
     id 'org.jetbrains.kotlin.plugin.spring' version '2.2.21'
@@ -37,7 +47,9 @@ dependencies {
     implementation 'com.netflix.graphql.dgs:dgs-starter'
     implementation 'org.jetbrains.kotlin:kotlin-reflect'
     runtimeOnly 'org.flywaydb:flyway-core'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'org.postgresql:postgresql'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'com.netflix.graphql.dgs:dgs-starter-test'
     testImplementation 'org.jetbrains.kotlin:kotlin-test-junit5'
@@ -48,6 +60,18 @@ kotlin {
     compilerOptions {
         freeCompilerArgs.addAll '-Xjsr305=strict', '-Xannotation-default-target=param-property'
     }
+}
+
+def flywayConfigValue = { String gradleKey, String envKey ->
+    project.findProperty(gradleKey) ?: System.getenv(envKey)
+}
+
+flyway {
+    url = flywayConfigValue('flyway.url', 'FLYWAY_URL')
+    user = flywayConfigValue('flyway.user', 'FLYWAY_USER')
+    password = flywayConfigValue('flyway.password', 'FLYWAY_PASSWORD')
+    locations = ['filesystem:src/main/resources/db/migration']
+    cleanDisabled = true
 }
 
 tasks.named('test') {
